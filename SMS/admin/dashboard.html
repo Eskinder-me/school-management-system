@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard Dashboard</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css?family=Outfit"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Outfit";
+      }
+      /* Quick style additions to support CRUD structure and forms in the absence of the full style.css */
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        padding: 8px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+      .grid-2-col {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+
+      /* --- Modal Styles --- */
+      .modal {
+        display: none; /* Hidden by default */
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.4); /* Black w/ opacity */
+      }
+      .modal-content {
+        background-color: #fefefe;
+        margin: 10% auto; /* 10% from the top and centered */
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%; /* Could be more or less, depending on screen size */
+        max-width: 500px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+      .close-btn {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+      }
+      .close-btn:hover,
+      .close-btn:focus {
+        color: black;
+        text-decoration: none;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <aside class="sidebar">
+        <div class="logo-area">
+          <i class="fas fa-graduation-cap"></i> Admin Portal
+        </div>
+        <nav>
+          <ul>
+            <li class="nav-item active" data-target="dashboard-home">
+              <i class="fas fa-home"></i> Dashboard
+            </li>
+            <li class="nav-item" data-target="user-management">
+              <i class="fas fa-users-cog"></i> User Management
+            </li>
+            <li class="nav-item" data-target="academic-management">
+              <i class="fas fa-book"></i> Academic Management
+            </li>
+            <li class="nav-item" data-target="timetable-management">
+              <i class="fas fa-calendar-alt"></i> Timetable
+            </li>
+            <li class="nav-item" data-target="messages">
+              <i class="fas fa-envelope"></i> Messages
+            </li>
+            <li class="nav-item" data-target="attendance-management">
+              <i class="fas fa-clipboard-check"></i> Attendance
+            </li>
+            <li class="nav-item" data-target="exams-results">
+              <i class="fas fa-trophy"></i> Exam Results
+            </li>
+            <li class="nav-item" data-target="financial-management">
+              <i class="fas fa-wallet"></i> Financial Management
+            </li>
+            <li class="nav-item" data-target="notice-board">
+              <i class="fas fa-bullhorn"></i> Notice Board
+            </li>
+            <li class="nav-item" data-target="system-settings">
+              <i class="fas fa-cogs"></i> System Settings
+            </li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <li class="nav-item" data-target="profile">
+            <i class="fas fa-user-circle"></i> Profile
+          </li>
+          <a href="../public/logout.php" class="nav-item logout-btn">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="top-bar">
+          <div class="search-box">
+            <input type="text" placeholder="Search the system..." />
+            <i class="fas fa-search"></i>
+          </div>
+          <div class="header-actions">
+            <i class="fas fa-bell notification-bell"></i>
+            <div class="profile-avatar"> 
+           <a href="../public/index.html" class="goHome"><h3>Hello, Admin!</h3></a>
+
+             </div>
+          </div>
+        </header>
+
+        <div
+          id="admin-message"
+          class="message-area"
+          style="display: none"
+        ></div>
+
+        <section id="dashboard-home" class="content-panel active">
+          <h2>System Overview</h2>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <i class="fas fa-user-graduate"></i>
+              <span class="value" id="total-students">9</span>
+              <p>Total Students</p>
+            </div>
+            <div class="stat-card">
+              <i class="fas fa-chalkboard-teacher"></i>
+              <span class="value" id="total-teachers">0</span>
+              <p>Total Teachers</p>
+            </div>
+            <div class="stat-card pending" id="pending-users-stat-card">
+              <i class="fas fa-user-plus"></i>
+              <span class="value" id="pending-users-count">0</span>
+              <p>Pending Registrations</p>
+            </div>
+            <div class="stat-card pending">
+              <i class="fas fa-file-invoice-dollar"></i>
+              <span class="value" data-pending="payments">10</span>
+              <p>Pending Payments</p>
+            </div>
+          </div>
+
+          <div class="pending-actions card">
+            <h3>Pending User Approvals</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="home-pending-users-tbody">
+                <tr>
+                  <td colspan="4" style="text-align: center">
+                    Loading pending users...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <button
+              class="btn-secondary"
+              onclick="document.querySelector('[data-target=\'user-management\']').click();"
+            >
+              View All Approvals
+            </button>
+          </div>
+        </section>
+
+        <section id="user-management" class="content-panel">
+          <h2>User Management</h2>
+
+          <div class="card">
+            <h3>Pending User Registrations</h3>
+            <div id="user-management-pending-list">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="um-pending-users-tbody">
+                  <tr>
+                    <td colspan="6">Loading pending registrations...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <h3>Add New User </h3>
+            <form id="add-user-form" class="grid-2-col">
+              <div class="form-group">
+                <label for="new_username">Username:</label>
+                <input
+                  type="text"
+                  id="new_username"
+                  name="username"
+                  required
+                  placeholder="e.g., student_123"
+                />
+              </div>
+              <div class="form-group">
+                <label for="new_email">Email:</label>
+                <input
+                  type="email"
+                  id="new_email"
+                  name="email"
+                  required
+                  placeholder="e.g., user@school.com"
+                />
+              </div>
+              <div class="form-group">
+                <label for="new_password">Password:</label>
+                <input
+                  type="password"
+                  id="new_password"
+                  name="password"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="new_role">Role:</label>
+                <select id="new_role" name="role" required>
+                  <option value="">-- Select Role --</option>
+                  <option value="student">Student</option>
+                  <option value="teacher">Teacher</option>
+                  <option value="parent">Parent</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <button
+                type="submit"
+                class="btn-primary"
+                style="grid-column: 1 / span 2; margin-top: 10px"
+              >
+                <i class="fas fa-user-plus"></i> Add User
+              </button>
+            </form>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <h3>Manage All Approved Users (Edit/Delete)</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="all-users-tbody">
+                <tr>
+                  <td colspan="5">Loading approved users...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="academic-management" class="content-panel">
+          <h2>Academic Management</h2>
+
+          <div class="grid-2-col">
+            <div class="card">
+              <h3>
+                <i class="fas fa-plus-circle"></i> Add Class/Section 
+              </h3>
+              <form id="add-class-form">
+                <div class="form-group">
+                  <label for="class_name">Grade/Class Name:</label>
+                  <input
+                    type="text"
+                    id="class_name"
+                    name="class_name"
+                    placeholder="e.g., Grade 10"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="section">Section:</label>
+                  <input
+                    type="text"
+                    id="section"
+                    name="section"
+                    placeholder="e.g., A , B or C"
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn-primary">
+                  <i class="fas fa-school"></i> Add Class
+                </button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3><i class="fas fa-book-open"></i> Add Subject </h3>
+              <form id="add-subject-form">
+                <div class="form-group">
+                  <label for="subject_class_id">Select Class:</label>
+                  <select
+                    id="subject_class_id"
+                    name="subject_class_id"
+                    required
+                  >
+                    <option value="">-- Loading Classes --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="subject_name">Subject Name:</label>
+                  <input
+                    type="text"
+                    id="subject_name"
+                    name="subject_name"
+                    placeholder="e.g., Mathematics"
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn-primary">
+                  <i class="fas fa-book"></i> Add Subject
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <h3>
+              <i class="fas fa-list-alt"></i> Existing Classes and Subjects
+            </h3>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Class ID</th>
+                  <th>Class Name</th>
+                  <th>Sections</th>
+                  <th>Subjects Count</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="existing-classes-tbody">
+                <tr>
+                  <td>1</td>
+                  <td>Grade 9</td>
+                  <td>A, B, C</td>
+                  <td>8</td>
+                  <td>
+                    <button class="btn-secondary">
+                      <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="action-btn reject-btn">
+                      <i class="fas fa-trash"></i> Delete
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <h3><i class="fas fa-user-tie"></i> Assign Teachers to Subjects</h3>
+            <form id="assign-teacher-form" class="grid-2-col">
+              <div class="form-group">
+                <label>Select Teacher:</label>
+                <select id="assign-teacher-select" name="teacher_id" required>
+                  <option value="">-- Loading Teachers --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Select Class:</label>
+                <select
+                  id="assign-class-select"
+                  name="class_id"
+                  required
+                  onchange="loadSubjectsForAssignment()"
+                >
+                  <option value="">-- Select Class --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Select Subject:</label>
+                <select id="assign-subject-select" name="subject_id" required>
+                  <option value="">-- Select Class First --</option>
+                </select>
+              </div>
+              <div
+                class="form-group"
+                style="display: flex; align-items: flex-end"
+              >
+                <button type="submit" class="btn-primary">
+                  <i class="fas fa-link"></i> Assign Teacher
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <h3>
+              <i class="fas fa-user-graduate"></i> Assign Students to Classes
+            </h3>
+            <form id="assign-student-form" class="grid-2-col">
+              <div class="form-group">
+                <label>Select Student:</label>
+                <select id="assign-student-select" name="student_id" required>
+                  <option value="">-- Loading Students --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Select Class:</label>
+                <select
+                  id="assign-student-class-select"
+                  name="class_id"
+                  required
+                >
+                  <option value="">-- Select Class --</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column: span 2">
+                <button type="submit" class="btn-primary">
+                  <i class="fas fa-user-plus"></i> Assign Student to Class
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <h3>
+              <i class="fas fa-list-check"></i> Teacher-Subject Assignments
+            </h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Teacher</th>
+                  <th>Class</th>
+                  <th>Subject</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-assignments-tbody">
+                <tr>
+                  <td colspan="4">Loading assignments...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <h3><i class="fas fa-users"></i> All Students with Classes</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Roll No</th>
+                  <th>Class</th>
+                  <th>Email</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="all-students-tbody">
+                <tr>
+                  <td colspan="5">Loading students...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        </section>
+
+        <!-- Timetable moved to its own section so sidebar item works correctly -->
+        <section id="timetable-management" class="content-panel">
+          <h2>Timetable Management</h2>
+
+          <div class="card">
+            <h3><i class="fas fa-clock"></i> Timetable Management</h3>
+            <form id="add-timetable-form" class="grid-2-col">
+              <div class="form-group">
+                <label>Class:</label>
+                <select id="timetable-class-select" name="class_id" required onchange="loadTimetableSubjects()">
+                  <option value="">-- Select Class --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Subject:</label>
+                <select id="timetable-subject-select" name="subject_id" required>
+                  <option value="">-- Select Subject --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Teacher:</label>
+                <select id="timetable-teacher-select" name="teacher_id" required>
+                  <option value="">-- Select Teacher --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Day:</label>
+                <select name="day_of_week" required>
+                  <option value="">-- Select Day --</option>
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Start Time:</label>
+                <input type="time" name="start_time" required />
+              </div>
+              <div class="form-group">
+                <label>End Time:</label>
+                <input type="time" name="end_time" required />
+              </div>
+              <div class="form-group">
+                <label>Room Number:</label>
+                <input type="text" name="room_number" placeholder="e.g., Room 101" />
+              </div>
+              <div class="form-group" style="display: flex; align-items: flex-end">
+                <button type="submit" class="btn-primary"><i class="fas fa-plus"></i> Add Period</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <h3><i class="fas fa-calendar-alt"></i> View Timetable</h3>
+            <div class="form-group" style="max-width: 300px; margin-bottom: 15px">
+              <label>Filter by Class:</label>
+              <select id="view-timetable-class" onchange="loadTimetableForClass()">
+                <option value="">-- All Classes --</option>
+              </select>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>Time</th>
+                  <th>Class</th>
+                  <th>Subject</th>
+                  <th>Teacher</th>
+                  <th>Room</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="timetable-tbody">
+                <tr><td colspan="7">Loading timetable...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="attendance-management" class="content-panel">
+          <h2>Attendance Management</h2>
+          <div class="card">
+            <h3><i class="fas fa-calendar-check"></i> Pending Attendance Approvals</h3>
+            <p>Review and approve teacher-submitted attendance records.</p>
+            <div class="form-group" style="max-width: 300px; margin-bottom: 15px;">
+              <label>Filter by Date:</label>
+              <input type="date" id="attendance-date-filter" onchange="loadPendingAttendance()" />
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Class</th>
+                  <th>Teacher</th>
+                  <th>Students Present</th>
+                  <th>Students Absent</th>
+                  <th>Total</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pending-attendance-tbody">
+                <tr><td colspan="7">Loading pending attendance...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="exams-results" class="content-panel">
+          <h2>Exams & Results Management</h2>
+
+          <div class="card">
+            <h3><i class="fas fa-hourglass-half"></i> Pending Result Approvals</h3>
+            <p>Review and approve teacher-submitted marks to make them visible to students and parents.</p>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Exam</th>
+                  <th>Subject</th>
+                  <th>Class</th>
+                  <th>Teacher</th>
+                  <th>Students</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pending-results-tbody">
+                <tr><td colspan="7">Loading pending results...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card" style="margin-top: 20px">
+            <h3><i class="fas fa-check-circle"></i> Approved Results</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Exam</th>
+                  <th>Subject</th>
+                  <th>Class</th>
+                  <th>Students</th>
+                  <th>Approved Date</th>
+                </tr>
+              </thead>
+              <tbody id="approved-results-tbody">
+                <tr><td colspan="5">Loading approved results...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="financial-management" class="content-panel">
+          <h2>Financial Management</h2>
+
+          <div class="grid-2-col">
+            <div class="card">
+              <h3>
+                <i class="fas fa-money-check-alt"></i> Manage Fee Structure
+              
+              </h3>
+              <p>Set up fees per class/section.</p>
+              <form id="manage-fee-form">
+                <div class="form-group">
+                  <label for="fee_class">Select Class:</label>
+                  <select id="fee_class" name="fee_class">
+                    <option value="">-- Loading Classes --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="fee_amount">Tuition Fee Amount:</label>
+                  <input
+                    type="number"
+                    id="fee_amount"
+                    name="fee_amount"
+                    placeholder="e.g., 5000"
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn-primary">
+                  <i class="fas fa-dollar-sign"></i> Update Fee
+                </button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3><i class="fas fa-search-dollar"></i> Payment Verification</h3>
+              <p>
+                Review and verify fee payments submitted by students/parents.
+              </p>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Payment ID</th>
+                    <th>Student</th>
+                    <th>Fee Type</th>
+                    <th>Amount</th>
+                    <th>Payment Date</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="pending-payments-tbody">
+                  <tr>
+                    <td colspan="8">Loading payments...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <h3><i class="fas fa-chart-bar"></i> Financial Overview</h3>
+            <p>Quick statistics on paid vs. due fees.</p>
+            <div
+              class="stats-grid"
+              style="grid-template-columns: repeat(3, 1fr)"
+            >
+              <div class="stat-card" style="background-color: #e8f5e9">
+                <span class="value" style="color: #2e7d32">$500,000</span>
+                <p>Total Revenue (YTD)</p>
+              </div>
+              <div class="stat-card" style="background-color: #fff3e0">
+                <span
+                  class="value"
+                  style="color: #ef6c00"
+                  id="pending-fees-amount"
+                  >Loading...</span
+                >
+                <p>Total Fees Due</p>
+              </div>
+              <div class="stat-card" style="background-color: #e1f5fe">
+                <span class="value" style="color: #0277bd">90%</span>
+                <p>Collection Rate</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="messages" class="content-panel">
+          <h2>Messages</h2>
+
+          <div class="card">
+            <h3><i class="fas fa-envelope"></i> Parent Messages</h3>
+            <p>Incoming messages from parents. Click to view and respond.</p>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>From</th>
+                  <th>Subject</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="parent-messages-tbody">
+                <tr><td colspan="4">Loading messages...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Reply Modal -->
+          <div id="admin-reply-modal" class="modal">
+            <div class="modal-content">
+              <span class="close-btn" onclick="document.getElementById('admin-reply-modal').style.display='none'">&times;</span>
+              <h3><i class="fas fa-reply"></i> Reply to Parent</h3>
+              <form id="admin-reply-form">
+                <input type="hidden" id="reply_receiver_id" name="recipient" />
+                <div class="form-group">
+                  <label>To:</label>
+                  <div id="reply-to-name">Parent</div>
+                </div>
+                <div class="form-group">
+                  <label>Subject:</label>
+                  <input type="text" id="reply-subject" name="subject" />
+                </div>
+                <div class="form-group">
+                  <label>Message:</label>
+                  <textarea id="reply-message-text" name="message" rows="5" required></textarea>
+                </div>
+                <div style="text-align: right;"><button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Send Reply</button></div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <h3><i class="fas fa-paper-plane"></i> Send Admin Message</h3>
+            <form id="admin-message-form" class="grid-2-col">
+              <div class="form-group">
+                <label>Recipient:</label>
+                <select id="admin-recipient" name="recipient">
+                  <option value="parents">Parents</option>
+                  <option value="all">All Users</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Subject:</label>
+                <input type="text" id="admin-subject" name="subject" placeholder="Subject" />
+              </div>
+              <div class="form-group" style="grid-column: span 2">
+                <label>Message:</label>
+                <textarea id="admin-message-text" name="message" rows="4" placeholder="Write your message here..."></textarea>
+              </div>
+              <div class="form-group" style="grid-column: span 2; display:flex; justify-content:flex-end">
+                <button type="submit" class="btn-primary"><i class="fas fa-send"></i> Send Message</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section id="notice-board" class="content-panel">
+          <h2>Notice Board Management</h2>
+
+          <div class="card">
+            <h3><i class="fas fa-plus-circle"></i> Create New Notice</h3>
+            <form id="notice-form">
+              <div class="form-group">
+                <label>Title:</label>
+                <input
+                  type="text"
+                  id="notice-title"
+                  placeholder="Notice title"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label>Content:</label>
+                <textarea
+                  id="notice-content"
+                  rows="5"
+                  placeholder="Notice content here..."
+                  required
+                ></textarea>
+              </div>
+              <div class="grid-2-col">
+                <div class="form-group">
+                  <label>Target Audience:</label>
+                  <select id="notice-audience">
+                    <option value="all">All Users</option>
+                    <option value="students">Students Only</option>
+                    <option value="teachers">Teachers Only</option>
+                    <option value="parents">Parents Only</option>
+                    <option value="specific_class">Specific Class</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Priority:</label>
+                  <select id="notice-priority">
+                    <option value="normal">Normal</option>
+                    <option value="low">Low</option>
+                    <option value="high">High</option>
+                    <option value="urgent">Urgent</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Target Class (if specific class selected):</label>
+                  <select id="notice-class-select">
+                    <option value="">-- Select Class --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Expiry Date (Optional):</label>
+                  <input type="date" id="notice-expiry" />
+                </div>
+              </div>
+              <button type="submit" class="btn-primary" id="publish-notice-btn">
+                <i class="fas fa-bullhorn"></i> Publish Notice
+              </button>
+            </form>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <h3><i class="fas fa-list"></i> All Notices</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Target</th>
+                  <th>Priority</th>
+                  <th>Published Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="all-notices-tbody">
+                <tr>
+                  <td colspan="6">Loading notices...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="system-settings" class="content-panel">
+          <h2>System Settings</h2>
+
+          <div class="grid-2-col">
+            <div class="card">
+              <h3><i class="fas fa-sliders-h"></i> General Configuration</h3>
+              <form id="settings-form">
+                <div class="form-group">
+                  <label for="school_name">School Name:</label>
+                  <input
+                    type="text"
+                    id="school_name"
+                    name="school_name"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="current_year">Academic Year:</label>
+                  <input
+                    type="text"
+                    id="current_year"
+                    name="academic_year"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="school_email">School Email:</label>
+                  <input type="email" id="school_email" name="school_email" />
+                </div>
+                <div class="form-group">
+                  <label for="school_phone">School Phone:</label>
+                  <input type="text" id="school_phone" name="school_phone" />
+                </div>
+                <div class="form-group">
+                  <label for="school_address">School Address:</label>
+                  <textarea
+                    id="school_address"
+                    name="school_address"
+                    rows="3"
+                  ></textarea>
+                </div>
+                <button type="submit" class="btn-primary">
+                  <i class="fas fa-save"></i> Save Settings
+                </button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3><i class="fas fa-tools"></i> Maintenance & Backup</h3>
+              <p>System health check and data backup management.</p>
+              <ul style="list-style: none; padding: 0">
+                <li style="margin-bottom: 10px">
+                  <button
+                    class="btn-secondary"
+                    style="background-color: #3498db"
+                  >
+                    <i class="fas fa-database"></i> Run Database Backup
+                  </button>
+                </li>
+                <li>
+                  <button
+                    class="btn-secondary"
+                    style="background-color: #e74c3c"
+                  >
+                    <i class="fas fa-trash-alt"></i> Clear System Logs
+                  </button>
+                </li>
+              </ul>
+
+              <div style="margin-top: 20px">
+                <h4><i class="fas fa-history"></i> Recent Logs</h4>
+                <pre
+                  style="
+                    background: #f0f0f0;
+                    padding: 10px;
+                    border-radius: 4px;
+                    font-size: 0.9em;
+                  "
+                >
+[2025-12-14 08:00:12] INFO: User 5 (Admin) logged in.
+[2025-12-14 07:55:40] WARN: Failed connection attempt from IP 192.168.1.10.
+[2025-12-13 23:15:22] INFO: Class 'Grade 10 Science' added successfully.
+                  </pre
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="profile" class="content-panel">
+          <h2>Admin Profile</h2>
+          <div class="card">
+            <h3><i class="fas fa-user-circle"></i> Profile Details</h3>
+            <form id="profile-form">
+              <div class="form-group">
+                <label>Username:</label>
+                <input type="text" id="profile-username" disabled />
+              </div>
+              <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="profile-email" disabled />
+              </div>
+
+              <h4>Change Password</h4>
+              <div class="form-group">
+                <label for="current_password">Current Password:</label>
+                <input type="password" id="current_password" name="current_password" required />
+              </div>
+              <div class="form-group">
+                <label for="new_password">New Password:</label>
+                <input type="password" id="new_password" name="new_password" required />
+              </div>
+              <div class="form-group">
+                <label for="confirm_password">Confirm New Password:</label>
+                <input type="password" id="confirm_password" name="confirm_password" required />
+              </div>
+
+              <div style="text-align: right;">
+                <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Update Password</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="result-details-modal" class="modal">
+      <div class="modal-content" id="result-details-content">
+        <span class="close-btn" onclick="document.getElementById('result-details-modal').style.display='none'">&times;</span>
+        <!-- Filled dynamically with JS -->
+      </div>
+    </div>
+
+    <div id="edit-user-modal" class="modal">
+      <div class="modal-content">
+        <span
+          class="close-btn"
+          onclick="document.getElementById('edit-user-modal').style.display='none'"
+          >&times;</span
+        >
+        <h3>
+          <i class="fas fa-user-edit"></i> Edit User:
+          <span id="edit-username-display"></span>
+        </h3>
+        <form id="edit-user-form">
+          <input type="hidden" id="edit_user_id" name="id" />
+
+          <div class="form-group">
+            <label for="edit_email">Email:</label>
+            <input type="email" id="edit_email" name="email" required />
+          </div>
+
+          <div class="form-group">
+            <label for="edit_role">Role:</label>
+            <select id="edit_role" name="role" required>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+              <option value="parent">Parent</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="edit_password"
+              >New Password (Leave blank to keep existing):</label
+            >
+            <input
+              type="password"
+              id="edit_password"
+              name="password"
+              placeholder="Enter new password (optional)"
+            />
+          </div>
+
+          <button type="submit" class="btn-primary">
+            <i class="fas fa-save"></i> Save Changes
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>

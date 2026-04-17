@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - School Management System</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css?family=Outfit"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Outfit";
+      }
+      .role-fields {
+        margin-top: 15px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-container">
+      <div class="auth-box">
+        <h2><i class="fas fa-user-plus"></i> School Portal Registration</h2>
+        <p style="color: #666; margin-bottom: 20px">
+          Create your account - Admin approval required
+        </p>
+
+        <form
+          id="registration-form"
+          onsubmit="return handleRegistration(event)"
+        >
+          <!-- Basic Info -->
+          <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input
+              type="text"
+              id="full_name"
+              name="full_name"
+              placeholder="Full Name"
+              required
+            />
+          </div>
+          <div class="input-group">
+            <i class="fas fa-id-card"></i>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="Username (for login)"
+              required
+            />
+          </div>
+          <div class="input-group">
+            <i class="fas fa-envelope"></i>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="Email Address"
+              required
+            />
+          </div>
+          <div class="input-group">
+            <i class="fas fa-lock"></i>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Password (min 6 chars)"
+              required
+              minlength="6"
+            />
+          </div>
+          <div class="input-group">
+            <i class="fas fa-lock"></i>
+            <input
+              type="password"
+              id="confirm_password"
+              name="confirm_password"
+              placeholder="Confirm Password"
+              required
+              minlength="6"
+            />
+          </div>
+          <div class="input-group">
+            <i class="fas fa-phone"></i>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              placeholder="Phone Number"
+            />
+          </div>
+
+          <!-- Role Selection -->
+          <div class="input-group">
+            <i class="fas fa-users"></i>
+            <select
+              id="role_select"
+              name="role"
+              onchange="showRoleFields()"
+              required
+            >
+              <option value="">-- Select Your Role --</option>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+              <option value="parent">Parent</option>
+            </select>
+          </div>
+
+          <!-- Role-Specific Fields -->
+          <div id="role-fields-container" style="display: none">
+            <!-- Student Fields -->
+            <div id="student-fields" class="role-fields" style="display: none">
+              <h4><i class="fas fa-user-graduate"></i> Student Information</h4>
+              <div class="input-group">
+                <i class="fas fa-school"></i>
+                <select id="student-grade-select" name="class_id">
+                  <option value="">-- Select Grade/Class --</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <i class="fas fa-calendar"></i>
+                <input
+                  type="date"
+                  name="date_of_birth"
+                  placeholder="Date of Birth"
+                />
+              </div>
+              <div class="input-group">
+                <i class="fas fa-venus-mars"></i>
+                <select name="gender">
+                  <option value="">-- Select Gender --</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+              </div>
+              <!-- <div class="input-group">
+                <i class="fas fa-phone"></i>
+                <input type="tel" name="phone" placeholder="Phone Number" />
+              </div> -->
+            </div>
+
+            <!-- Teacher Fields -->
+            <div id="teacher-fields" class="role-fields" style="display: none">
+              <h4>
+                <i class="fas fa-chalkboard-teacher"></i> Teacher Information
+              </h4>
+              <div class="input-group">
+                <i class="fas fa-venus-mars"></i>
+                <select name="gender">
+                  <option value="">-- Select Gender --</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <!-- <option value="other">Other</option> -->
+                </select>
+              </div>
+              <!-- <div class="input-group">
+                <i class="fas fa-phone"></i>
+                <input type="tel" name="phone" placeholder="Phone Number" />
+              </div> -->
+              <div class="input-group">
+                <i class="fas fa-graduation-cap"></i>
+                <input type="text" name="qualification" placeholder="Qualification (e.g:Depl,B.Deg,M.Sc)"  />
+              </div>
+              <!-- <div class="input-group">
+                <i class="fas fa-phone"></i>
+                <input type="tel" name="phone" placeholder="Phone Number" />
+              </div> -->
+              <div class="input-group">
+                <i class="fas fa-home"></i>
+                <input type="text" name="address" placeholder="Address" />
+              </div>
+            </div>
+
+            <!-- Parent Fields -->
+            <div id="parent-fields" class="role-fields" style="display: none">
+              <h4><i class="fas fa-user-friends"></i> Parent Information</h4>
+              <div class="input-group">
+                <i class="fas fa-briefcase"></i>
+                <input type="text" name="occupation" placeholder="Occupation" />
+              </div>
+              <div class="input-group">
+                <i class="fas fa-heart"></i>
+                <select name="relationship">
+                  <option value="guardian">Guardian</option>
+                  <option value="father">Father</option>
+                  <option value="mother">Mother</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <i class="fas fa-home"></i>
+                <input type="text" name="address" placeholder="Address" />
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="auth-btn register-btn">
+            <i class="fas fa-paper-plane"></i> Submit Registration
+          </button>
+        </form>
+
+        <div
+          id="registration-message"
+          class="message-area"
+          style="margin-top: 15px; padding: 10px; border-radius: 5px"
+        ></div>
+
+        <p class="switch-auth">
+          Already have an account? <a href="login.html">Log In</a>
+        </p>
+        <p class="back-link"><a href="index.html">← Back to Homepage</a></p>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
